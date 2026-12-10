@@ -9,7 +9,6 @@ ScamSight is a solo-built, full-stack explainable phishing and scam detection pl
 - `ml/` — Training scripts (`train_url.py`, `train_text.py`), saved lightweight joblib models, and gitignored datasets in `ml/data/`:
   - `india_spam_sms.csv`
   - `phishing_legit_dataset_KD_10000.csv`
-  - `phishing_site_urls.csv`
   - `PhiUSIIL_Phishing_URL_Dataset.csv`
 - `extension/` — Chrome Manifest V3 extension (`manifest.json` + popup UI).
 - `docs/` — Project documentation and diagrams.
