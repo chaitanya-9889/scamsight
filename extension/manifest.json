@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "ScamSight",
+  "version": "0.1.0",
+  "description": "ScamSight browser extension for detecting phishing URLs and scam messages.",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "action": {
+    "default_title": "ScamSight"
+  }
+}

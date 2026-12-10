@@ -1,0 +1,20 @@
+# Environment & secrets
+.env
+backend/.env
+
+# Datasets
+ml/data/*.csv
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+
+# OS / Editor / Agent
+.DS_Store
+.vscode/
+.antigravity/
