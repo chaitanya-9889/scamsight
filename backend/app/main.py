@@ -1,34 +1,68 @@
-"""ScamSight FastAPI application entrypoint and health endpoints."""
+"""ScamSight FastAPI application entrypoint, CORS configuration, and router registry."""
 
+import sys
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from .database import get_db
-from .init_db import init_db
+REPO_ROOT = str(Path(__file__).resolve().parents[2])
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
+
+from ml.predictor import warm_up_models  # noqa: E402
+
+from .database import get_db  # noqa: E402
+from .init_db import init_db  # noqa: E402
+from .routers import admin, analyst, auth, reports, whois  # noqa: E402
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
-    """Ensure core database tables exist when the API starts."""
+    """Initialize database tables and warm ML artifacts once at startup."""
     init_db()
+    warm_up_models()
     yield
 
 
-app = FastAPI(title="ScamSight API", lifespan=lifespan)
+app = FastAPI(
+    title="ScamSight API",
+    version="0.2.0",
+    description="Explainable phishing and scam detection backend for web portal and Chrome extension.",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_origin_regex=r"^chrome-extension://.*$",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router)
+app.include_router(whois.router)
+app.include_router(reports.router)
+app.include_router(analyst.router)
+app.include_router(admin.router)
 
 
-@app.get("/health")
+@app.get("/health", tags=["Health"])
 def health_check() -> dict[str, str]:
     """Lightweight liveness check."""
     return {"status": "ok"}
 
 
-@app.get("/health/db")
+@app.get("/health/db", tags=["Health"])
 def database_health_check(db: Session = Depends(get_db)) -> dict[str, str]:
     """Verify connectivity to Neon PostgreSQL with a lightweight SELECT 1 query."""
     try:

@@ -34,6 +34,12 @@ def _load_text_pipeline() -> Any:
     return joblib.load(TEXT_MODEL_PATH)
 
 
+def warm_up_models() -> None:
+    """Load both joblib models into memory once at application startup."""
+    _load_url_artifact()
+    _load_text_pipeline()
+
+
 def _select_top_explanations(
     candidates: list[dict[str, Any]],
     risk_score: int,
