@@ -1,0 +1,150 @@
+"""Explainable ML inference module for URL, SMS, and email scam detection."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import joblib
+import numpy as np
+import xgboost as xgb
+
+from ml.features import describe_url_feature, extract_url_signals
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+URL_MODEL_PATH = REPO_ROOT / "ml" / "models" / "url_model.joblib"
+TEXT_MODEL_PATH = REPO_ROOT / "ml" / "models" / "text_model.joblib"
+
+MIN_EXPLANATIONS = 3
+MAX_EXPLANATIONS = 5
+
+
+@lru_cache(maxsize=1)
+def _load_url_artifact() -> dict[str, Any]:
+    if not URL_MODEL_PATH.exists():
+        raise FileNotFoundError(f"URL model artifact not found at {URL_MODEL_PATH}")
+    return joblib.load(URL_MODEL_PATH)
+
+
+@lru_cache(maxsize=1)
+def _load_text_pipeline() -> Any:
+    if not TEXT_MODEL_PATH.exists():
+        raise FileNotFoundError(f"Text model artifact not found at {TEXT_MODEL_PATH}")
+    return joblib.load(TEXT_MODEL_PATH)
+
+
+def _select_top_explanations(
+    candidates: list[dict[str, Any]],
+    risk_score: int,
+) -> list[dict[str, Any]]:
+    """Select top 3-5 explanations: risk drivers for risky inputs, strongest signals for safe ones."""
+    if risk_score >= 50:
+        positives = sorted(
+            (item for item in candidates if item["impact_score"] > 0),
+            key=lambda item: item["impact_score"],
+            reverse=True,
+        )
+        selected = positives[:MAX_EXPLANATIONS]
+        if len(selected) < MIN_EXPLANATIONS:
+            seen_names = {item["feature_name"] for item in selected}
+            remaining = sorted(
+                (item for item in candidates if item["feature_name"] not in seen_names),
+                key=lambda item: abs(item["impact_score"]),
+                reverse=True,
+            )
+            selected.extend(remaining[: MIN_EXPLANATIONS - len(selected)])
+        return selected
+
+    return sorted(
+        candidates,
+        key=lambda item: abs(item["impact_score"]),
+        reverse=True,
+    )[:MAX_EXPLANATIONS]
+
+
+def predict_url(url: str) -> dict[str, Any]:
+    """Score a URL from 0-100 and return top 3-5 TreeSHAP lexical explanations."""
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError("URL must be a non-empty string.")
+
+    artifact = _load_url_artifact()
+    model = artifact["model"]
+    feature_names: list[str] = artifact["feature_names"]
+
+    signals = extract_url_signals(url)
+    X = np.asarray([[signals.features[name] for name in feature_names]], dtype=np.float32)
+
+    risk_prob = float(model.predict_proba(X)[0][1])
+    risk_score = max(0, min(100, int(round(risk_prob * 100))))
+
+    dmatrix = xgb.DMatrix(X, feature_names=feature_names)
+    contribs = model.get_booster().predict(dmatrix, pred_contribs=True)[0][:-1]
+
+    candidates: list[dict[str, Any]] = []
+    for name, value, raw_contrib in zip(feature_names, X[0], contribs):
+        impact = round(float(raw_contrib), 4)
+        display_val, description = describe_url_feature(name, float(value), impact, signals)
+        candidates.append(
+            {
+                "feature_name": name,
+                "feature_value": display_val[:255],
+                "impact_score": impact,
+                "description": description,
+            }
+        )
+
+    return {
+        "risk_score": risk_score,
+        "top_features": _select_top_explanations(candidates, risk_score),
+    }
+
+
+def predict_text(text: str) -> dict[str, Any]:
+    """Score an SMS/email body from 0-100 and return top 3-5 TF-IDF linear explanations."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("Text must be a non-empty string.")
+
+    pipeline = _load_text_pipeline()
+    risk_prob = float(pipeline.predict_proba([text])[0][1])
+    risk_score = max(0, min(100, int(round(risk_prob * 100))))
+
+    vectorizer = pipeline.named_steps["tfidf"]
+    clf = pipeline.named_steps["clf"]
+    feature_names = vectorizer.get_feature_names_out()
+    weights = clf.coef_[0]
+
+    tfidf_matrix = vectorizer.transform([text])
+    candidates: list[dict[str, Any]] = []
+    for idx, tfidf_val in zip(tfidf_matrix.indices, tfidf_matrix.data):
+        term = str(feature_names[idx])
+        impact = round(float(tfidf_val * weights[idx]), 4)
+        if impact >= 0.25:
+            desc = f"Term '{term}' strongly increases scam/phishing probability."
+        elif impact > 0:
+            desc = f"Term '{term}' mildly increases scam/phishing probability."
+        else:
+            desc = f"Term '{term}' is typical of legitimate communication."
+        candidates.append(
+            {
+                "feature_name": f"term:{term}"[:120],
+                "feature_value": f"tfidf={float(tfidf_val):.3f}"[:255],
+                "impact_score": impact,
+                "description": desc,
+            }
+        )
+
+    if not candidates:
+        candidates.append(
+            {
+                "feature_name": "vocabulary_match",
+                "feature_value": "0",
+                "impact_score": 0.0,
+                "description": "No known scam or phishing vocabulary terms matched this message.",
+            }
+        )
+
+    return {
+        "risk_score": risk_score,
+        "top_features": _select_top_explanations(candidates, risk_score),
+    }
