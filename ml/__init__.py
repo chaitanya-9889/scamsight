@@ -1,1 +1,1 @@
-"""ScamSight explainable ML pipelines and inference package."""
+"""ZeroRisk explainable ML pipelines and inference package."""

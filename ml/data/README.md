@@ -1,4 +1,4 @@
-# ScamSight ML Datasets
+# ZeroRisk ML Datasets
 
 Dataset CSV files stored locally in `ml/data/` (ignored by Git via `.gitignore`):
 

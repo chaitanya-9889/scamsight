@@ -1,1 +1,1 @@
-"""Domain and infrastructure services for ScamSight backend."""
+"""Domain and infrastructure services for ZeroRisk backend."""

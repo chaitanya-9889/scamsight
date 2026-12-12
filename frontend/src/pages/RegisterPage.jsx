@@ -63,7 +63,7 @@ export default function RegisterPage() {
             <ShieldPlus className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white">Create your ScamSight account</h1>
+            <h1 className="text-xl font-bold text-white">Create your ZeroRisk account</h1>
             <p className="text-xs text-slate-400">
               Start scanning suspicious links, SMS alerts, and emails
             </p>

@@ -1,4 +1,4 @@
-"""ScamSight FastAPI application entrypoint, CORS configuration, and router registry."""
+"""ZeroRisk FastAPI application entrypoint, CORS configuration, and router registry."""
 
 import sys
 from collections.abc import AsyncGenerator
@@ -31,7 +31,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
 
 
 app = FastAPI(
-    title="ScamSight API",
+    title="ZeroRisk API",
     version="0.2.0",
     description="Explainable phishing and scam detection backend for web portal and Chrome extension.",
     lifespan=lifespan,

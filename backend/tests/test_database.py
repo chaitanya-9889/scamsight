@@ -55,7 +55,7 @@ def test_orm_models_round_trip_rolled_back() -> None:
         try:
             with Session(bind=connection) as session:
                 user = User(
-                    email="pytest-user@scamsight.local",
+                    email="pytest-user@zerorisk.local",
                     password_hash="hashed-secret",
                     role=UserRole.ANALYST,
                 )

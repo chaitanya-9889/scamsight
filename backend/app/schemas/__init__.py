@@ -1,1 +1,1 @@
-"""Pydantic request and response schemas for ScamSight API endpoints."""
+"""Pydantic request and response schemas for ZeroRisk API endpoints."""

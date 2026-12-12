@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "ScamSight",
+  "name": "ZeroRisk",
   "version": "0.1.0",
-  "description": "ScamSight browser extension for detecting phishing URLs and scam messages.",
+  "description": "Explainable multi-channel phishing and scam risk scanner",
   "permissions": [
     "activeTab",
     "storage"
   ],
   "action": {
-    "default_title": "ScamSight"
+    "default_title": "ZeroRisk"
   }
 }

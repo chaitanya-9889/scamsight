@@ -1,4 +1,4 @@
-"""Database initialization helper to create all core ScamSight tables."""
+"""Database initialization helper to create all core ZeroRisk tables."""
 
 from .database import Base, engine
 from .models import Report, ReviewLog, RiskFeature, User, WhoisData  # noqa: F401

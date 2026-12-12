@@ -1,7 +1,7 @@
-# ScamSight — Project Context & Agent Rules
+# ZeroRisk — Project Context & Agent Rules
 
 ## 1. Project Overview
-ScamSight is a solo-built, full-stack explainable phishing and scam detection platform consisting of a React web portal, a FastAPI backend, an explainable ML scoring engine, and a lightweight Chrome Manifest V3 browser extension. Target completion: first week of April.
+ZeroRisk is a solo-built, full-stack explainable phishing and scam detection platform consisting of a React web portal, a FastAPI backend, an explainable ML scoring engine, and a lightweight Chrome Manifest V3 browser extension. Target completion: first week of April.
 
 ## 2. Repository Structure
 - `backend/` — FastAPI app (`app/main.py`, `app/routers/`, `app/services/`, `app/models/`), Python virtual environment (`backend/.venv`), secrets (`backend/.env`).

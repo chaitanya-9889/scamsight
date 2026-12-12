@@ -1,1 +1,1 @@
-# ScamSight Documentation
+# ZeroRisk Documentation

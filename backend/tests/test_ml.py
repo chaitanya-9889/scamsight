@@ -1,4 +1,4 @@
-"""Verification tests for ScamSight explainable URL and SMS/email ML predictors."""
+"""Verification tests for ZeroRisk explainable URL and SMS/email ML predictors."""
 
 from __future__ import annotations
 

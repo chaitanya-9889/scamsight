@@ -1,1 +1,1 @@
-"""Core configuration and security utilities for ScamSight."""
+"""Core configuration and security utilities for ZeroRisk."""

@@ -1,1 +1,1 @@
-"""ScamSight backend FastAPI application package."""
+"""ZeroRisk backend FastAPI application package."""

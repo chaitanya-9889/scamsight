@@ -1,4 +1,4 @@
-# ScamSight — Object-Oriented Architecture & Behavioral Diagrams
+# ZeroRisk — Object-Oriented Architecture & Behavioral Diagrams
 
 ## 1. Use Case Model
 
@@ -10,7 +10,7 @@ flowchart LR
     Ext["Chrome Extension (MV3)"]
     WhoisReg["External WHOIS Registry"]
 
-    subgraph ScamSight["ScamSight Platform"]
+    subgraph ZeroRisk["ZeroRisk Platform"]
         UC_Auth(["Register & JWT Login"])
         UC_Submit(["Submit URL, SMS, or Email"])
         UC_Card(["Inspect Explainable Risk Card & History"])

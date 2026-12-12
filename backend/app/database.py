@@ -31,7 +31,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 class Base(DeclarativeBase):
-    """Shared SQLAlchemy declarative base for all ScamSight ORM models."""
+    """Shared SQLAlchemy declarative base for all ZeroRisk ORM models."""
 
 
 def get_db() -> Generator[Session, None, None]:

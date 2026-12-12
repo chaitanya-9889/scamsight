@@ -1,4 +1,4 @@
-# ScamSight — Behavioral & UI Design
+# ZeroRisk — Behavioral & UI Design
 
 ## 1. Report Lifecycle State Machine (Strict 5-State Workflow)
 
@@ -31,7 +31,7 @@ stateDiagram-v2
 4. User views the Risk Gauge, top plain-English red flags, and WHOIS badge, or checks past submissions in `GET /reports/my`.
 
 ### Storyboard B — Chrome Manifest V3 Extension Quick Scan
-1. User opens the ScamSight popup on any browser tab; extension reads the active tab URL via `chrome.tabs.query`.
+1. User opens the ZeroRisk popup on any browser tab; extension reads the active tab URL via `chrome.tabs.query`.
 2. Extension sends the URL to the FastAPI backend (`POST /reports/submit` or `GET /whois/{domain}`) using configured CORS `chrome-extension://*`.
 3. Popup displays the 0–100 score, top 3–5 red flags, and domain age badge with one-click reporting.
 
@@ -52,7 +52,7 @@ stateDiagram-v2
 ### 3.1 Multi-Channel Submission & Explainable Risk Card
 ```text
 +-------------------------------------------------------------------------+
-| ScamSight   [Submit] [My Reports] [Community Feed]     [User: ... ] [->]|
+| ZeroRisk    [Submit] [My Reports] [Community Feed]     [User: ... ] [->]|
 +-------------------------------------------------------------------------+
 |  Analyze Suspicious Content                                             |
 |  Channel:  (o) URL   ( ) SMS   ( ) Email                                |
@@ -105,7 +105,7 @@ stateDiagram-v2
 ### 3.4 Admin Analytics Dashboard & Chrome Extension Popup
 ```text
 +----------------------------------------------+  +----------------------+
-| Admin Analytics Dashboard                    |  | ScamSight Ext (MV3)  |
+| Admin Analytics Dashboard                    |  | ZeroRisk Ext (MV3)   |
 | Total: 148 | Avg Risk: 64.2 | FP Rate: 4.5%  |  | Tab: example.tk      |
 | +--------------------+ +-------------------+ |  | Risk: [ 96 / 100 ]   |
 | | 14-Day Trend       | | Channel Vectors   | |  | Age:  3 days         |

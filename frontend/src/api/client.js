@@ -4,8 +4,8 @@ export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
 ).replace(/\/+$/, '')
 
-export const TOKEN_STORAGE_KEY = 'scamsight_access_token'
-export const UNAUTHORIZED_EVENT = 'scamsight:unauthorized'
+export const TOKEN_STORAGE_KEY = 'zerorisk_access_token'
+export const UNAUTHORIZED_EVENT = 'zerorisk:unauthorized'
 
 export function getStoredToken() {
   try {
@@ -34,7 +34,7 @@ export function extractApiError(error, fallback = 'Something went wrong. Please 
       .join(' ')
   }
   if (error?.message && !error?.response) {
-    return 'Unable to reach the ScamSight API server. Check that FastAPI is running.'
+    return 'Unable to reach the ZeroRisk API server. Check that FastAPI is running.'
   }
   return fallback
 }

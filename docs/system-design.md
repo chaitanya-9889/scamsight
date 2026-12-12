@@ -1,4 +1,4 @@
-# ScamSight — Data & Functional Architecture
+# ZeroRisk — Data & Functional Architecture
 
 ## 1. Entity Relationship Diagram (Database Schema)
 
@@ -68,7 +68,7 @@ flowchart LR
     U["Standard User (Web Portal & Chrome Extension)"]
     A["Security Analyst"]
     AD["Platform Admin"]
-    SS["ScamSight Platform (React Portal + FastAPI API + ML Engine + Neon PostgreSQL)"]
+    SS["ZeroRisk Platform (React Portal + FastAPI API + ML Engine + Neon PostgreSQL)"]
     W["External WHOIS Registries"]
 
     U -->|"Submit URL, SMS, or email; browse Confirmed feed"| SS

@@ -44,7 +44,7 @@ export default function Navbar() {
               <ShieldAlert className="h-5 w-5 text-white" />
             </div>
             <div>
-              <span className="text-base font-bold tracking-tight text-white">ScamSight</span>
+              <span className="text-base font-bold tracking-tight text-white">ZeroRisk</span>
               <span className="ml-2 hidden rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:inline-block">
                 Threat Portal
               </span>

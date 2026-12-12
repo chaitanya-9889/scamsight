@@ -1,1 +1,1 @@
-"""FastAPI API route modules for ScamSight."""
+"""FastAPI API route modules for ZeroRisk."""

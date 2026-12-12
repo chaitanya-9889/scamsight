@@ -19,7 +19,7 @@ AI_TIMEOUT_SECONDS = 6.0
 
 load_dotenv(dotenv_path=ENV_PATH, override=False)
 
-SYSTEM_PROMPT = """You are ScamSight's Layer 2 cybersecurity analyst evaluating SMS, email, and URL submissions strictly from first principles using behavioral intent and technical context.
+SYSTEM_PROMPT = """You are ZeroRisk's Layer 2 cybersecurity analyst evaluating SMS, email, and URL submissions strictly from first principles using behavioral intent and technical context.
 
 Rules:
 - Never rely on hardcoded company, bank, app, or government allowlists; scammers impersonate real organizations.

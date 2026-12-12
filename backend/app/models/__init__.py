@@ -1,4 +1,4 @@
-"""ORM models package exporting all core ScamSight tables and enums."""
+"""ORM models package exporting all core ZeroRisk tables and enums."""
 
 from .enums import ReportChannel, ReportStatus, UserRole
 from .report import Report

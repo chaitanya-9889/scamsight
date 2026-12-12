@@ -1,7 +1,7 @@
-# ScamSight — Software Project Plan & Baseline Specification
+# ZeroRisk — Software Project Plan & Baseline Specification
 
 ## 1. Project Overview
-**ScamSight** is a solo-built, full-stack explainable phishing and scam detection platform consisting of a centralized web portal and a lightweight Chrome Manifest V3 browser extension. Users can submit suspicious URLs, SMS messages, or email bodies through the web application or analyze active browser tabs in one click via the extension.
+**ZeroRisk** is a solo-built, full-stack explainable phishing and scam detection platform consisting of a centralized web portal and a lightweight Chrome Manifest V3 browser extension. Users can submit suspicious URLs, SMS messages, or email bodies through the web application or analyze active browser tabs in one click via the extension.
 
 An automated machine learning pipeline evaluates lexical, structural, and text indicators to compute a **0–100 risk score** alongside the **top human-readable red flags** driving the prediction. URL submissions are enriched with cached WHOIS and domain-age lookups. Flagged reports move through a structured five-state human-in-the-loop lifecycle (`Submitted -> Auto-scored -> Under Review -> Confirmed | False Positive`), feeding a searchable public community warning feed and an administrative analytics dashboard.
 
@@ -14,7 +14,7 @@ An automated machine learning pipeline evaluates lexical, structural, and text i
 ## 2. Software Development Process Model
 
 ### 2.1 Selected Model: Iterative-Incremental with Agile Practices
-ScamSight follows an **Iterative-Incremental Process Model** combined with lightweight **Agile (2-week sprint / Kanban)** practices.
+ZeroRisk follows an **Iterative-Incremental Process Model** combined with lightweight **Agile (2-week sprint / Kanban)** practices.
 
 * **Iterative ML Refinement:** Phishing classifiers for URLs, SMS, and emails require repeated feature engineering, classification threshold tuning, and explainability calibration that cannot be frozen upfront.
 * **Modular Vertical Slices:** The architecture separates cleanly into independent layers—ML scoring engine, FastAPI backend + WHOIS service, React portal, analyst/admin workflows, and browser extension—allowing each increment to be built, verified, and demoed independently.
@@ -23,7 +23,7 @@ ScamSight follows an **Iterative-Incremental Process Model** combined with light
 
 ### 2.2 Comparative Model Evaluation
 
-| Process Model | Core Strength | Fit Assessment for ScamSight | Decision |
+| Process Model | Core Strength | Fit Assessment for ZeroRisk | Decision |
 | :--- | :--- | :--- | :--- |
 | **Waterfall** | Strict sequential phase gates and upfront specification | Unsuitable because ML feature tuning and threshold calibration require iterative experimentation; delays working software until late in the schedule. | Rejected |
 | **V-Model** | Strong verification and validation mapped to each design stage | Offers solid testing discipline, but assumes static, unchanging requirements from Week 1. | Rejected |

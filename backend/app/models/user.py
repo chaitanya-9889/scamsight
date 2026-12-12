@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 
 class User(Base):
-    """Registered ScamSight account with role-based permissions."""
+    """Registered ZeroRisk account with role-based permissions."""
 
     __tablename__ = "users"
 
