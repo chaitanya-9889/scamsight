@@ -82,6 +82,91 @@ def test_text_predictions_safe_and_indian_upi_kyc_scam() -> None:
     assert upi_kyc_scam["risk_score"] >= 70
 
 
+def test_paired_indian_sms_regression_suite() -> None:
+    """Verify 6 legitimate Indian SMS (<30) and 5 matched scam counterparts (>=75) in <1s."""
+    _ = predict_text("Warmup message")
+
+    safe_cases = [
+        (
+            "SAFE 1: SBI UPI Debit Alert",
+            "Dear UPI user A/C X1234 debited by 183.00 on date 24Nov26 trf to RAHUL VERMA "
+            "Refno 122017870921 If not u? call-1800111109 for other services-18001234-SBI",
+        ),
+        (
+            "SAFE 2: SBI UPI Credit Alert",
+            "Dear UPI User, your A/c XXXXXX1234-credited by Rs.100.00 on 03-12-26 transfer from "
+            "ANITA SHARMA Ref No 074820197408 -SBI",
+        ),
+        (
+            "SAFE 3: Jio + PhonePe Recharge Offer",
+            "Recharge your Jio no. 98XXXXXX01 with Rs.3599 Plan & Enjoy Jio's Mega Anniversary "
+            "offer - Extra Data (10GB x 12) + 1000 Live TV channels via JioTV, JioHotstar+ "
+            "Hollywood & more, Unlimited 5G + 2.5GB/day + Unlimited Calls for 365 days. Use "
+            "PhonePe app & get upto Rs.400 Rewards. T&CA. https://phon.pe/jioj",
+        ),
+        (
+            "SAFE 4: IndiaPost Delivery Confirmation",
+            "Delivery attempt for SP_INLAND_PARCEL No: EU000000000IN is Successful on "
+            "12-11-2026 17:56:24 - IndiaPost",
+        ),
+        (
+            "SAFE 5: SBI Yono UPI Activation Nudge",
+            "Dear Customer, Switch to cashless freedom on Yono with UPI. Register now! Log in "
+            "to Yono> Activate UPI ID -SBI",
+        ),
+        (
+            "SAFE 6: Official Traffic E-Challan",
+            "ECHALLN-MH: E-Challan No MH2600123456 issued for vehicle MH12AB1234 on 10-12-2026 "
+            "for traffic violation. View details or pay at official portal echallan.parivahan.gov.in",
+        ),
+    ]
+
+    scam_cases = [
+        (
+            "SCAM 1: Fake SBI KYC Impersonation",
+            "Dear UPI user A/C X1234 alert: Your SBI KYC has expired today. Update PAN & UPI PIN "
+            "immediately at http://sbi-kyc-verify.tk or your account will be blocked.",
+        ),
+        (
+            "SCAM 2: Fake Jio Free-Recharge Phishing",
+            "Congratulations! Jio Mega Anniversary Free Recharge Rs.3599 unlocked for 98XXXXXX01. "
+            "Enter UPI PIN & pay Rs.10 fee to claim now: https://jio-free-offer.xyz/claim",
+        ),
+        (
+            "SCAM 3: Fake IndiaPost Address-Update Link",
+            "IndiaPost: Your parcel EU000000000IN is held due to incomplete address. Update address "
+            "within 12 hours and pay Rs.25 redelivery fee at http://indiapost-redelivery.top",
+        ),
+        (
+            "SCAM 4: Fake SBI Yono Deactivation Scam",
+            "URGENT: Your SBI Yono access is deactivated due to pending KYC! Click "
+            "https://sbi-yono-unblock.xyz/login and enter MPIN & OTP within 2 hours.",
+        ),
+        (
+            "SCAM 5: Fake E-Challan Payment Link / APK / WhatsApp",
+            "Traffic Notice from +919800001234: E-Challan MH2600123456 unpaid for MH12AB1234. "
+            "Pay urgently within 2 hours at http://echallan-pay.xyz or install RTO_Challan.apk "
+            "via WhatsApp to avoid license suspension.",
+        ),
+    ]
+
+    start = time.perf_counter()
+    safe_results = [(label, predict_text(text)) for label, text in safe_cases]
+    scam_results = [(label, predict_text(text)) for label, text in scam_cases]
+    elapsed = time.perf_counter() - start
+
+    for label, res in safe_results:
+        _assert_valid_prediction(res, label)
+        assert res["risk_score"] < 30, f"{label} scored too high: {res['risk_score']}"
+
+    for label, res in scam_results:
+        _assert_valid_prediction(res, label)
+        assert res["risk_score"] >= 75, f"{label} scored too low: {res['risk_score']}"
+
+    print(f"\nPaired Indian SMS batch (11 messages) completed in {elapsed:.4f}s")
+    assert elapsed < 1.0
+
+
 def test_predictors_reject_empty_inputs() -> None:
     """Empty or whitespace-only inputs raise ValueError."""
     with pytest.raises(ValueError):

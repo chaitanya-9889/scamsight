@@ -26,10 +26,87 @@ from ..schemas.reports import (  # noqa: E402
     ReportSummaryResponse,
 )
 from ..schemas.whois import WhoisResponse  # noqa: E402
+from ..services.ai_verifier import AIVerificationResult, verify_with_gemini  # noqa: E402
 from ..services.lifecycle import build_report_detail_response  # noqa: E402
 from ..services.whois_service import FALLBACK_STATUS, lookup_whois  # noqa: E402
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
+
+URL_AMBIGUOUS_LOW = 25
+URL_AMBIGUOUS_HIGH = 75
+
+
+def _should_invoke_layer2(channel: ReportChannel, layer1_score: int) -> bool:
+    """Run Layer 2 semantic verification on all SMS/email reports and ambiguous URLs."""
+    if channel in (ReportChannel.SMS, ReportChannel.EMAIL):
+        return True
+    return URL_AMBIGUOUS_LOW <= layer1_score <= URL_AMBIGUOUS_HIGH
+
+
+def _compute_hybrid_score(layer1_score: int, ai_result: AIVerificationResult | None) -> float:
+    """Use Gemini's clear intent verdict when decisive; blend when Gemini is mid-band."""
+    if ai_result is None:
+        return float(layer1_score)
+    if ai_result.risk_score < 30 or ai_result.risk_score >= 70:
+        return float(ai_result.risk_score)
+    return float(round(0.7 * ai_result.risk_score + 0.3 * layer1_score))
+
+
+def _build_report_features(
+    report_id: int,
+    layer1_features: list[dict],
+    ai_result: AIVerificationResult | None,
+    whois_feature: RiskFeature | None,
+) -> list[RiskFeature]:
+    """Assemble persisted RiskFeature rows combining Layer 2 semantics, Layer 1 ML, and WHOIS."""
+    rows: list[RiskFeature] = []
+
+    if ai_result is not None:
+        raw_verdict_impact = round((ai_result.risk_score - 50) / 50.0, 4)
+        if ai_result.risk_score >= 50:
+            verdict_impact = max(0.1, min(1.0, raw_verdict_impact))
+        else:
+            verdict_impact = min(-0.1, max(-1.0, raw_verdict_impact))
+        rows.append(
+            RiskFeature(
+                report_id=report_id,
+                feature_name="ai_semantic_verdict",
+                feature_value=f"Layer 2 ({ai_result.risk_score}/100)",
+                impact_score=verdict_impact,
+                description=ai_result.verdict_summary,
+            )
+        )
+        for sig in ai_result.signals:
+            clamped_sig_impact = max(-1.0, min(1.0, round(float(sig["impact_score"]), 4)))
+            rows.append(
+                RiskFeature(
+                    report_id=report_id,
+                    feature_name=sig["feature_name"][:120],
+                    feature_value=sig["feature_value"][:255],
+                    impact_score=clamped_sig_impact,
+                    description=sig["description"],
+                )
+            )
+        layer1_cap = 2
+    else:
+        layer1_cap = len(layer1_features)
+
+    for item in layer1_features[:layer1_cap]:
+        rows.append(
+            RiskFeature(
+                report_id=report_id,
+                feature_name=str(item["feature_name"])[:120],
+                feature_value=str(item["feature_value"])[:255],
+                impact_score=float(item["impact_score"]),
+                description=str(item["description"]),
+            )
+        )
+
+    if whois_feature is not None:
+        whois_feature.report_id = report_id
+        rows.append(whois_feature)
+
+    return rows
 
 
 def _build_whois_feature(whois_resp: WhoisResponse | None) -> RiskFeature | None:
@@ -90,25 +167,34 @@ def submit_report(
         prediction = predict_text(payload.content)
         whois_resp = None
 
-    features = [
-        RiskFeature(
-            report_id=report.id,
-            feature_name=item["feature_name"],
-            feature_value=item["feature_value"],
-            impact_score=item["impact_score"],
-            description=item["description"],
-        )
-        for item in prediction["top_features"]
-    ]
+    layer1_score = int(prediction["risk_score"])
+    layer1_features = list(prediction["top_features"])
+    ai_result: AIVerificationResult | None = None
+    if _should_invoke_layer2(payload.channel, layer1_score):
+        if payload.channel == ReportChannel.URL:
+            ai_result = verify_with_gemini(
+                channel=payload.channel.value,
+                content=payload.content,
+                layer1_score=layer1_score,
+                layer1_features=layer1_features,
+                whois_resp=whois_resp,
+            )
+        else:
+            ai_result = verify_with_gemini(
+                channel=payload.channel.value,
+                content=payload.content,
+            )
 
-    if payload.channel == ReportChannel.URL:
-        whois_feature = _build_whois_feature(whois_resp)
-        if whois_feature is not None:
-            whois_feature.report_id = report.id
-            features.append(whois_feature)
+    whois_feature = _build_whois_feature(whois_resp) if payload.channel == ReportChannel.URL else None
+    features = _build_report_features(
+        report_id=report.id,
+        layer1_features=layer1_features,
+        ai_result=ai_result,
+        whois_feature=whois_feature,
+    )
 
     db.add_all(features)
-    report.risk_score = float(prediction["risk_score"])
+    report.risk_score = _compute_hybrid_score(layer1_score, ai_result)
     report.status = ReportStatus.AUTO_SCORED
     report.updated_at = datetime.now(timezone.utc)
     db.commit()

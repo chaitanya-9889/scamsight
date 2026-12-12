@@ -97,6 +97,7 @@ def test_full_api_workflow_rbac_lifecycle_feed_and_analytics(
         }
 
     monkeypatch.setattr("app.services.whois_service.whois.whois", fake_whois)
+    monkeypatch.setattr("app.routers.reports.verify_with_gemini", lambda **_: None)
 
     created_user_ids: list[int] = []
     created_report_ids: list[int] = []
